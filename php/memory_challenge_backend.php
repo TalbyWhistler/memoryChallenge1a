@@ -41,6 +41,50 @@
                         
                         break;
                     }
+
+                case("fetchData"):
+                    {
+                        $params=$jsonInput["params"];
+                        $chapter=$params["chapter"];
+                        $label=$params["figure"];
+                        $outputMessage='Fetch data far control has fired chapter '.$chapter.' label '.$label;
+                        $outputMessage=fetchData($chapter,$label);
+                        break;
+                    }
+                case("fetchSoFarMetadata"):
+                    {
+                        $outputMessage='Fetch so far metadata has control has fired';
+                        break;
+                    }
+                case("fetchMetadata"):
+                    {
+                        $params=$jsonInput["params"];
+                        $chapter=$params["chapter"];
+                        $label=$params["figure"];
+                        $outputMessage=fetchMetadata($chapter,$label);
+                        break;
+                    }
+                case("submitValues"):
+                    {
+                        $params=$jsonInput["params"];
+                        $chapter=$params["chapter"];
+                        $figure=$params["figure"];
+                        $value0=$params["value0"]; 
+                        $value1=$params["value1"]; 
+                        $value2=$params["value2"]; 
+                        $value3=$params["value3"];
+                        $outputMessage=submitValues($chapter,$figure,$value0,$value1,$value2,$value3);
+                        break;
+                    }
+                case("deleteRow"):
+                    {
+                        $params=$jsonInput["params"];
+                        $chapter=$params["chapter"];
+                        $figure=$params["figure"];
+                        $keyValue=$params["keyValue"];
+                        $outputMessage=deleteRow($chapter,$figure,$keyValue);
+                        break;
+                    }
             }
         echo json_encode($outputMessage);
 ?> 

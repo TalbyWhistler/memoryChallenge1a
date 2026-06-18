@@ -27,6 +27,10 @@ function attachMemoryStyleSheet()
 
 }
 
+function writeToStatus(message)
+{
+    document.getElementById("memoryChallengeStatusIndicator").innerHTML=message;
+}
 
 function clearValue(id)
 {
@@ -36,40 +40,21 @@ function clearValue(id)
     }
    
 }
-
-function handleMemoryChoice() 
+function metaValidateAndReturnInputForRead()
 {
-    console.log("handle memory choice");
     let chapterChoice=document.getElementById('chapterChoice').value;  
-    let figureLabel=document.getElementById('figureLabelInput').value; 
-    //console.log(metaValidateAndReturnInput());
-    let params=metaValidateAndReturnInput();
-    if (params)
+    let figureLabel=String(document.getElementById('figureLabelInput').value); 
+    console.log('validate for read figurelabel',figureLabel);
+    if (chapterChoice.length==0 || figureLabel.length==0)
     {
-        console.log(params);
-        document.getElementById("memoryChallengeStatusIndicator").innerHTML="Input Accepted";
-        clearValue('chapterChoice');
-        clearValue('figureLabelInput');
-        clearValue('keyLabelInput');
-        clearValue('value0LabelInput');
-        clearValue('value1LabelInput');
-        clearValue('value2LabelInput');
-        window.activeChapter=chapterChoice;
-        window.activeFigure=figureLabel;
-        callMemoryBackend("inputMeta",params,afterMetaSubmit);
-        //handleMetaSubmit(chapterChoice,figureLabel,params);
-        //callMemoryBackend("inputMeta",params,console.log);
+        return false;
     }
-    else
+    else 
     {
-         document.getElementById("memoryChallengeStatusIndicator").innerHTML="Invalid Input";
+        return {chapter:chapterChoice,figure:figureLabel};
     }
-    // validate the input and header labels as params
-  //  console.log("Chapter:",chapterChoice,"Figure:",figureLabel);
-     
 }
-
-function metaValidateAndReturnInput()
+function metaValidateAndReturnInputForWrite()
 {
     console.log('metaValidate ');
     let col1=false;
@@ -108,15 +93,153 @@ function metaValidateAndReturnInput()
 }
 
 
+
+
+
+
+
+function handleMemoryChoice() 
+{
+    console.log("handle memory choice");
+    let chapterChoice=document.getElementById('chapterChoice').value;  
+    let figureLabel=document.getElementById('figureLabelInput').value; 
+    //console.log(metaValidateAndReturnInput());
+    let params=metaValidateAndReturnInput();
+    if (params)
+    {
+        console.log(params);
+        document.getElementById("memoryChallengeStatusIndicator").innerHTML="Input Accepted";
+     
+        window.activeChapter=chapterChoice;
+        window.activeFigure=figureLabel;
+        callMemoryBackend("inputMeta",params,afterMetaSubmit);
+        let figure=params["figure"];
+        let chapter=params["chapter"];
+     
+    }
+    else
+    {
+         document.getElementById("memoryChallengeStatusIndicator").innerHTML="Invalid Input";
+    }
+    
+}
+
+
+function handleMetadata(data)
+{
+    console.log('handle metadata');
+    console.log(data);
+   // console.log('chapter',data[0]["chapter"]);
+   // console.log('label',data[0]["label"]);
+    let chapter=data[0]["chapter"];
+    let label=data[0]["label"];
+  //  console.log('handle metadata');
+  //  console.log(chapter);
+ //   console.log(label);
+    
+    
+    let numColumns=2;
+    let keyLabel=data[0]["keyLabel"];
+    let value0Label=data[0]["value0Label"];
+    let totalOutput='';
+    let value1Label='';
+    let value2Label='';
+    if (data[0]["value1Label"]!='')
+    {
+        value1Label=data[0]["value1Label"];
+        numColumns=3;
+    }
+    if (data[0]["value2Label"]!='')
+    {
+        value2Label=data[0]["value2Label"];
+        numColumns=4;
+    }
+    console.log("num columns",numColumns);
+    let tableOpener=
+            `
+                <table><tbody>
+            `;
+    let tableCloser=
+            `
+                </tbody></table>
+            `;
+    let tableHeader='';
+    switch(numColumns)
+    {
+        case(2):
+        {
+           // console.log('case 2');
+            tableHeader=
+            `
+                <tr>
+                    <th>${keyLabel}</th>
+                    <th>${value0Label}</th>
+                </tr>
+            `;
+
+            break;
+        }
+        case(3):
+        {
+            
+            tableHeader=
+            `
+            <tr>
+                <th>${keyLabel}</th>
+                <th>${value0Label}</th>
+                <th>${value1Label}</th>
+            </tr>
+            `;
+           
+            break;
+        }
+        case(4):
+        {
+            tableHeader=
+            `
+                <tr>
+                    <th>${keyLabel}</th>
+                    <th>${value0Label}</th>
+                    <th>${value1Label}</th>
+                    <th>${value2Label}</th>
+                </tr>
+            `;
+            break;
+        }
+    }
+    totalOutput=tableOpener+tableHeader+tableCloser;
+    document.getElementById("fetchSoFarOutput").innerHTML=totalOutput;
+}
+
+function fetchSoFar(chapter,label)
+{
+    console.log("Fetch so far");
+    let params={chapter:chapter,label:label};
+    callMemoryBackend("fetchSoFar",params,createTableInputs);
+}
+
+function createTableInputs(data)
+{
+    console.log("Create table inputs " + data);
+    callMemoryBackend("fetchSoFarMetadata",'',console.log);
+}
+
 function handleMetaSubmit(chapter,figure,params)
 {
     console.log("Make input panel ",chapter," ",figure);
     callMemoryBackend("inputMeta",'',afterMetaSubmit);
+    callMemoryBackend("fetchMetaData",{chapter:chapter,figure:figure},console.log);
 }
 
 function afterMetaSubmit(data)
 {
     document.getElementById("memoryChallengeStatusIndicator").innerHTML=data;
+    let chapter=document.getElementById("chapterChoice").value;
+    let figure=document.getElementById("figureLabelInput").value;
+    console.log("After meta submit",chapter,figure);
+    callMemoryBackend("fetchMetadata",{chapter:chapter,label:figure},handleMetadata);
+    
+    
 }
 
 
@@ -137,6 +260,297 @@ function callMemoryBackend(functionName,params,callback)
     .then(data=>callback(data));
 }
 
+function printMetadata(data)
+{
+    console.log(data);
+    console.log(data[0]["chapter"]);
+    let numColumns=2;
+    let chapter=data[0]["chapter"];
+    console.log("FIgure before cast",data[0]["figure"])
+    let figure=String(data[0]["figure"]);
+    console.log("Figure after cast",figure);
+    
+    let keyLabel=data[0]["keyLabel"];
+    let value0Label=data[0]["value0Label"];
+    let value1Label=data[0]["value1Label"];
+    let value2Label=data[0]["value2Label"];
+    if (data[0]["value1Label"].length>0)
+    {
+        numColumns++;
+    }
+    if (data[0]["value2Label"].length>0)
+    {
+        numColumns++;
+    }
+    let inputRow='';
+    console.log('numColumns',numColumns);
+    console.log(chapter,figure,keyLabel,value0Label);
+    let tableOpener=
+    `
+        <table><tbody>
+    `;
+    let tableCloser=
+    `
+        </tbody></table>
+    `;
+    let tableHeader='';
+    console.log("figure before switch",figure);
+    switch(numColumns)
+    {
+        case(2):
+        {
+            tableHeader=
+            `
+                <tr>
+                    <th>${keyLabel}</th><th>${value0Label}</th>
+                </tr>
+            `;
+            inputRow=
+            `
+            <tr>
+                <td><input id="rowInput0a"/></td>
+                <td><input id="rowInput0b"/></td>
+                <td><button onclick="handleRowInputButton(${chapter},'${figure}',2)">+</button></td>
+            </tr>
+                `;
+            break;
+        }
+        case(3):
+        {
+            tableHeader=
+            `
+                <tr>
+                    <th>${keyLabel}</th><th>${value0Label}</th><th>${value1Label}</th>
+                </tr>
+            `;
+            inputRow=
+            `
+            <tr>
+                <td>
+                    <input id="rowInput0a"/>
+                </td>
+                <td>
+                    <input id="rowInput0b"/>
+                <td>
+                    <input id="rowInput0c"/>
+                
+                </td>
+                 <td><button onclick="handleRowInputButton(${chapter},'${figure}',3)">+</button></td>
+            </tr>
+                `;
+            break;
+        }
+        case(4):
+        {
+            tableHeader=
+            `
+                <tr>
+                    <th>${keyLabel}</th><th>${value0Label}</th><th>${value1Label}</th><th>${value2Label}</th>
+                </tr>
+            `;
+            inputRow=
+            `
+
+                 <tr>
+                <td>
+                    <input id="rowInput0a"/>
+                </td>
+                <td>
+                    <input id="rowInput0b"/>
+                <td>
+                    <input id="rowInput0c"/>
+                
+                </td>
+                <td>
+                        <input id="rowInput0d"/>
+                </td>
+                 <td><button onclick="handleRowInputButton(${chapter},'${figure}',4)">+</button></td>
+            </tr>
+                
+                
+                
+                
+                
+            `;
+            break;
+        }
+    }
+
+    let totalOutput=tableOpener+tableHeader+inputRow+tableCloser;
+    document.getElementById("fetchSoFarOutput").innerHTML=totalOutput;
+}
+
+function printData(data)
+{
+    console.log(data);
+}
+
+async function getMetadata(chapter,figure)
+{
+    data=await callMemoryBackend("fetchMetadata",{chapter:chapter,figure:figure},handleGetMetadata);
+}
+
+function handleGetMetadata(data)
+{
+    //console.log(data);
+    console.log('metadata output')
+    console.log(data['metaData'][0]);
+    let chapter=(data['metaData'][0]["chapter"]);
+    let figure=(data['metaData'][0]["figure"]);
+
+  //  console.log(data['metaData'][0]["keyLabel"]);
+    let keyLabel=data['metaData'][0]["keyLabel"];
+    let value0Label=data['metaData'][0]["value0Label"];
+    let value1Label=data['metaData'][0]["value1Label"];
+    let value2Label=data['metaData'][0]["value2Label"];
+
+    let tableRows='';
+    let tableOpener = 
+    `
+        <table><tbody>
+    `;
+    let tableCloser=
+    `
+        </tbody></table>
+    `;
+    let tableHeader=
+    `
+        <tr>
+            <th>${keyLabel}</th>
+            <th>${value0Label}</th>
+            <th>${value1Label}</th>
+            <th>${value2Label}</th>
+            
+        </tr>
+    `;
+
+    for(let i=0;i<data['data'].length;i++)
+    {
+        console.log(i);
+        let keyValue=data['data'][i]["tableKey"];
+        let value0=data['data'][i]["value0"];
+        let value1=data['data'][i]["value1"];
+        let value2=data['data'][i]["value2"];
+        tableRows+=
+        `
+            <tr>
+            
+                <td>
+                 <button id="rowDeleteButton" onClick="handleRowDeleteButton(${chapter},'${figure}','${keyValue}')">-</button>
+                ${keyValue}
+               
+                </td>
+                <td>${value0}</td>
+                <td>${value1}</td>
+                <td>${value2}</td>
+            </tr>
+        `;
+    }
+
+    let inputLine = 
+    `
+        <tr>
+        <td><input id="rowInput0"/></td>
+        <td><input id="rowInput1"/></td>
+        <td><input id="rowInput2"/></td>
+        <td><input id="rowInput3"/></td>
+        <td><button id="rowSubmitButton" onClick="handleRowSubmitButton(${chapter},'${figure}')">+</button></td>    
+        </tr>
+    `;
+    let tableOut=tableOpener+tableHeader+tableRows+inputLine+tableCloser;
+    document.getElementById("fetchSoFarOutput").innerHTML=tableOut;
+    let element=document.querySelector('#rowInput0');
+    element.focus();
+    console.log('data output');
+    console.log(data['data']);
+}
+
+async function getData(chapter,figure)
+{
+    data=await callMemoryBackend("fetchData",{chapter:chapter,figure:figure},printData)
+}
+
+function handleReadButton()
+{
+    console.log("handle read");
+    let data=metaValidateAndReturnInputForRead();
+    if (data)
+    {
+         let chapter=data["chapter"];
+         console.log('chapter data type',typeof(chapter));
+         let figure=data["figure"];
+         console.log('handle read');
+         console.log('chapter',chapter,'figure',figure);
+         getMetadata(Number(chapter),figure);
+         writeToStatus('Record Retrieved');
+        // getData(chapter,figure);
+         
+    }
+    else 
+    {
+        console.log('invalid input');
+        writeToStatus('Invalid input');
+    }
+    
+}
+
+function handleWriteButton()
+{
+    console.log("handle write");
+    let data=metaValidateAndReturnInputForWrite();
+    if (data)
+    {
+        console.log(data);
+        callMemoryBackend("inputMeta",data,afterRowSubmit);
+    }
+    else 
+    {
+        console.log('invalid input');
+        writeToStatus('Invalid input');
+    }
+    
+}
+
+
+
+
+function handleRowInputButton(chapter,figure,numColumns)
+{
+    console.log('handleRowInputButton',chapter,String(figure),numColumns);
+}
+
+
+function handleRowSubmitButton(chapter,figure)
+{
+    console.log('Handle Row Submit button chapter ',chapter,' figure',figure);
+    let input0=document.getElementById("rowInput0").value;
+    let input1=document.getElementById("rowInput1").value;
+    let input2=document.getElementById("rowInput2").value;
+    let input3=document.getElementById("rowInput3").value;
+    let params={chapter:chapter,figure:figure,value0:input0,value1:input1,value2:input2,value3:input3};
+    callMemoryBackend("submitValues",params,afterRowSubmit);
+    
+    console.log(input0,input1,input2,input3);
+}
+
+async function afterRowSubmit(data)
+{
+    writeToStatus(data);
+    handleReadButton();
+    let element=document.querySelector('#rowInput0');
+    element.focus();
+    console.log(element);
+    
+    
+}
+
+function handleRowDeleteButton(chapter,figure,keyValue)
+{
+    console.log('handle row delete button ',chapter,figure,keyValue);
+    let params={chapter:chapter,figure:figure,keyValue:keyValue};
+    let functionName="deleteRow";
+    callMemoryBackend(functionName,params,afterRowSubmit);
+}
 memoryChallengePageInit(); 
 
 /*
@@ -157,4 +571,16 @@ memoryChallengePageInit();
         value1 varchar(100),
         value2 varchar(100)
     );
+
+
+    // submit the metadata
+    // retrieve the metadata and entry data
+    // construct headers based on metadata 
+    // contstuct entries based on entry data 
+    // inputs based on metadata 
+    // submit button for each line of data 
+    // done button when complete
+
+    handleMetaSubmit    => inputMeta    =>  inputMetadata 
+    afterMetaSubmit     =>
 */

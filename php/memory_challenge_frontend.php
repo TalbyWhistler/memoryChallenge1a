@@ -28,7 +28,8 @@ $columnsLabel2=createElement('label','columnsLabel2','label','2');
 $columnsLabel3=createElement('label','columnsLabel3','label','3');
 $columnsLabel4=createElement('label','columnsLabel4','label','4');
 $columnsChoiceLabel=createElement('label','columnsChoiceLabel0','label','How many columns in the table?');
-$submitButton='<button onClick="handleMemoryChoice()" id="memoryChoiceSubmitButton" class="submitButton">Submit</button>';
+$readButton='<button onClick="handleReadButton()" id="memoryChoiceSubmitButton" class="submitButton">Read//Edit</button>';
+$writeButton='<button onClick="handleWriteButton()" id="memoryChoiceSubmitButton" class="submitButton">Write//Create</button>';
 $memoryChallengeStatusIndicator=createElement('p','memoryChallengeStatusIndicator','statusIndicator','Ready');
 $statusIndicatorBox=createElement('div','memoryChallengeStatusIndicatorBox','statusIndicatorBox',$memoryChallengeStatusIndicator);
 
@@ -66,7 +67,12 @@ $metaPanelContents=''
         .$br
         .$value1LabelInput.$value1Label
         .$br
-        .$value2LabelInput.$value2Label;
+        .$value2LabelInput.$value2Label
+        .$br
+         .$readButton.$writeButton
+        .$br 
+        .$statusIndicatorBox
+        ;
 
 $metaInputPanel=createElement('div','metaInputPanel','inputPanel',$metaPanelContents);
 
@@ -74,15 +80,15 @@ $metaInputPanel=createElement('div','metaInputPanel','inputPanel',$metaPanelCont
 
 $chapterChoiceCard=createElement('div','memoryChoiceCard','card',$memoryChoiceCardContents);
 $title=createElement('h1','appTitle','title','Memory Challenge Input');
+$fetchSoFarOut=createElement('p','fetchSoFarOutput','outputArea','');
+
 $appContents=''
     .$title  
     .$memoryChallengeScriptLink
     .$memoryChoiceCardContents
-    .$metaPanelContents
-    .$br
-     .$submitButton
+    .$metaPanelContents    
      .$br 
-     .$statusIndicatorBox
+     .$fetchSoFarOut
     ;
 $appContainer=createElement('div','memoryContainer','container',$appContents);
 
