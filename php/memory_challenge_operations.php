@@ -29,27 +29,23 @@ function inputMetadata($chapter,$figure,$keyLabel,$col0Label,$col1Label,$col2Lab
 function submitValues($chapter,$figure,$value0,$value1,$value2,$value3)
 {
     include 'db_connect.php';
+    $outputMessage='';
     $stmt=$conn->prepare("insert into memorytableentries values(?,?,?,?,?,?)");
     $stmt->bind_param("isssss",$chapter,$figure,$value0,$value1,$value2,$value3);
     if ($stmt->execute())
         {
-            return 'Values submitted';
+            $outputMessage='Values submitted';
         }
         else 
             {
-                return 'error submitting values';
+                $outputMessage='error submitting values';
             }
+    return $outputMessage;
 }
 
 function fetchData($chapter,$label)
 {
     include 'db_connect.php';
-    
-
-
-
-
-
     $stmt=$conn->prepare("select * from memorytableentries where chapter=? and label=?");
     $stmt->bind_param("is",$chapter,$label);
     $outputMessage='';

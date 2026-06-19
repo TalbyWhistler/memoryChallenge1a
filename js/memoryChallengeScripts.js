@@ -1,5 +1,4 @@
-window.activeChapter=0;
-window.activeFigure='';
+
 
 
 
@@ -124,111 +123,11 @@ function handleMemoryChoice()
     
 }
 
-
-function handleMetadata(data)
-{
-    console.log('handle metadata');
-    console.log(data);
-   // console.log('chapter',data[0]["chapter"]);
-   // console.log('label',data[0]["label"]);
-    let chapter=data[0]["chapter"];
-    let label=data[0]["label"];
-  //  console.log('handle metadata');
-  //  console.log(chapter);
- //   console.log(label);
-    
-    
-    let numColumns=2;
-    let keyLabel=data[0]["keyLabel"];
-    let value0Label=data[0]["value0Label"];
-    let totalOutput='';
-    let value1Label='';
-    let value2Label='';
-    if (data[0]["value1Label"]!='')
-    {
-        value1Label=data[0]["value1Label"];
-        numColumns=3;
-    }
-    if (data[0]["value2Label"]!='')
-    {
-        value2Label=data[0]["value2Label"];
-        numColumns=4;
-    }
-    console.log("num columns",numColumns);
-    let tableOpener=
-            `
-                <table><tbody>
-            `;
-    let tableCloser=
-            `
-                </tbody></table>
-            `;
-    let tableHeader='';
-    switch(numColumns)
-    {
-        case(2):
-        {
-           // console.log('case 2');
-            tableHeader=
-            `
-                <tr>
-                    <th>${keyLabel}</th>
-                    <th>${value0Label}</th>
-                </tr>
-            `;
-
-            break;
-        }
-        case(3):
-        {
-            
-            tableHeader=
-            `
-            <tr>
-                <th>${keyLabel}</th>
-                <th>${value0Label}</th>
-                <th>${value1Label}</th>
-            </tr>
-            `;
-           
-            break;
-        }
-        case(4):
-        {
-            tableHeader=
-            `
-                <tr>
-                    <th>${keyLabel}</th>
-                    <th>${value0Label}</th>
-                    <th>${value1Label}</th>
-                    <th>${value2Label}</th>
-                </tr>
-            `;
-            break;
-        }
-    }
-    totalOutput=tableOpener+tableHeader+tableCloser;
-    document.getElementById("fetchSoFarOutput").innerHTML=totalOutput;
-}
-
-function fetchSoFar(chapter,label)
-{
-    console.log("Fetch so far");
-    let params={chapter:chapter,label:label};
-    callMemoryBackend("fetchSoFar",params,createTableInputs);
-}
-
-function createTableInputs(data)
-{
-    console.log("Create table inputs " + data);
-    callMemoryBackend("fetchSoFarMetadata",'',console.log);
-}
-
 function handleMetaSubmit(chapter,figure,params)
 {
     console.log("Make input panel ",chapter," ",figure);
     callMemoryBackend("inputMeta",'',afterMetaSubmit);
-    callMemoryBackend("fetchMetaData",{chapter:chapter,figure:figure},console.log);
+    callMemoryBackend("fetchMetaData",{chapter:chapter,figure:figure},handleGetMetadata);
 }
 
 function afterMetaSubmit(data)
@@ -237,7 +136,7 @@ function afterMetaSubmit(data)
     let chapter=document.getElementById("chapterChoice").value;
     let figure=document.getElementById("figureLabelInput").value;
     console.log("After meta submit",chapter,figure);
-    callMemoryBackend("fetchMetadata",{chapter:chapter,label:figure},handleMetadata);
+    callMemoryBackend("fetchMetadata",{chapter:chapter,label:figure},handleGetMetadata);
     
     
 }
@@ -258,126 +157,6 @@ function callMemoryBackend(functionName,params,callback)
     )
     .then(response=>response.json())
     .then(data=>callback(data));
-}
-
-function printMetadata(data)
-{
-    console.log(data);
-    console.log(data[0]["chapter"]);
-    let numColumns=2;
-    let chapter=data[0]["chapter"];
-    console.log("FIgure before cast",data[0]["figure"])
-    let figure=String(data[0]["figure"]);
-    console.log("Figure after cast",figure);
-    
-    let keyLabel=data[0]["keyLabel"];
-    let value0Label=data[0]["value0Label"];
-    let value1Label=data[0]["value1Label"];
-    let value2Label=data[0]["value2Label"];
-    if (data[0]["value1Label"].length>0)
-    {
-        numColumns++;
-    }
-    if (data[0]["value2Label"].length>0)
-    {
-        numColumns++;
-    }
-    let inputRow='';
-    console.log('numColumns',numColumns);
-    console.log(chapter,figure,keyLabel,value0Label);
-    let tableOpener=
-    `
-        <table><tbody>
-    `;
-    let tableCloser=
-    `
-        </tbody></table>
-    `;
-    let tableHeader='';
-    console.log("figure before switch",figure);
-    switch(numColumns)
-    {
-        case(2):
-        {
-            tableHeader=
-            `
-                <tr>
-                    <th>${keyLabel}</th><th>${value0Label}</th>
-                </tr>
-            `;
-            inputRow=
-            `
-            <tr>
-                <td><input id="rowInput0a"/></td>
-                <td><input id="rowInput0b"/></td>
-                <td><button onclick="handleRowInputButton(${chapter},'${figure}',2)">+</button></td>
-            </tr>
-                `;
-            break;
-        }
-        case(3):
-        {
-            tableHeader=
-            `
-                <tr>
-                    <th>${keyLabel}</th><th>${value0Label}</th><th>${value1Label}</th>
-                </tr>
-            `;
-            inputRow=
-            `
-            <tr>
-                <td>
-                    <input id="rowInput0a"/>
-                </td>
-                <td>
-                    <input id="rowInput0b"/>
-                <td>
-                    <input id="rowInput0c"/>
-                
-                </td>
-                 <td><button onclick="handleRowInputButton(${chapter},'${figure}',3)">+</button></td>
-            </tr>
-                `;
-            break;
-        }
-        case(4):
-        {
-            tableHeader=
-            `
-                <tr>
-                    <th>${keyLabel}</th><th>${value0Label}</th><th>${value1Label}</th><th>${value2Label}</th>
-                </tr>
-            `;
-            inputRow=
-            `
-
-                 <tr>
-                <td>
-                    <input id="rowInput0a"/>
-                </td>
-                <td>
-                    <input id="rowInput0b"/>
-                <td>
-                    <input id="rowInput0c"/>
-                
-                </td>
-                <td>
-                        <input id="rowInput0d"/>
-                </td>
-                 <td><button onclick="handleRowInputButton(${chapter},'${figure}',4)">+</button></td>
-            </tr>
-                
-                
-                
-                
-                
-            `;
-            break;
-        }
-    }
-
-    let totalOutput=tableOpener+tableHeader+inputRow+tableCloser;
-    document.getElementById("fetchSoFarOutput").innerHTML=totalOutput;
 }
 
 function printData(data)
@@ -533,15 +312,10 @@ function handleRowSubmitButton(chapter,figure)
     console.log(input0,input1,input2,input3);
 }
 
-async function afterRowSubmit(data)
+function afterRowSubmit(data)
 {
     writeToStatus(data);
     handleReadButton();
-    let element=document.querySelector('#rowInput0');
-    element.focus();
-    console.log(element);
-    
-    
 }
 
 function handleRowDeleteButton(chapter,figure,keyValue)
@@ -552,35 +326,3 @@ function handleRowDeleteButton(chapter,figure,keyValue)
     callMemoryBackend(functionName,params,afterRowSubmit);
 }
 memoryChallengePageInit(); 
-
-/*
-    memoryTableMeta(
-        chapter int,
-        label varchar(20),
-        keyLabel varchar(20),
-        value0Label varchar(20),
-        value1Label varchar(20),
-        value2Label varchar(20)
-    );
-
-    memoryTableEntries(
-        chapter int,
-        label varchar(20),
-        tableKey varchar(100),
-        value0 varchar(100),
-        value1 varchar(100),
-        value2 varchar(100)
-    );
-
-
-    // submit the metadata
-    // retrieve the metadata and entry data
-    // construct headers based on metadata 
-    // contstuct entries based on entry data 
-    // inputs based on metadata 
-    // submit button for each line of data 
-    // done button when complete
-
-    handleMetaSubmit    => inputMeta    =>  inputMetadata 
-    afterMetaSubmit     =>
-*/

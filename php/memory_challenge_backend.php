@@ -51,11 +51,6 @@
                         $outputMessage=fetchData($chapter,$label);
                         break;
                     }
-                case("fetchSoFarMetadata"):
-                    {
-                        $outputMessage='Fetch so far metadata has control has fired';
-                        break;
-                    }
                 case("fetchMetadata"):
                     {
                         $params=$jsonInput["params"];
