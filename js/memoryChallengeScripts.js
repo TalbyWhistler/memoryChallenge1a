@@ -280,7 +280,7 @@ function handleWriteButton()
     if (data)
     {
         console.log(data);
-        callMemoryBackend("inputMeta",data,afterRowSubmit);
+        callMemoryBackend("inputMeta",data,                 );
     }
     else 
     {
